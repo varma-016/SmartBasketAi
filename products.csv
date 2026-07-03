@@ -1,0 +1,23 @@
+Product_ID,Product_Name,Category,Sub_Category,Brand,Cost,Selling_Price
+P01,Laptop,Electronics,Computers,Dell,750.0,999.0
+P02,Wireless Mouse,Electronics,Accessories,Logitech,10.0,29.99
+P03,USB-C Charger,Electronics,Accessories,Anker,12.0,39.99
+P04,Mechanical Keyboard,Electronics,Accessories,Keychron,20.0,59.99
+P05,HD Monitor,Electronics,Displays,Samsung,130.0,199.99
+P06,Bluetooth Earphones,Electronics,Audio,Sony,15.0,49.99
+P07,Smartwatch,Electronics,Wearables,Apple,90.0,149.99
+P08,Smartphone,Electronics,Mobiles,Samsung,550.0,799.0
+P09,Organic Coffee Beans,Grocery,Beverages,Starbucks,4.0,12.99
+P10,Chocolate Cookies,Grocery,Bakery,Oreo,1.2,3.99
+P11,Fresh Milk 1L,Grocery,Dairy,Amul,1.2,2.49
+P12,Whole Wheat Bread,Grocery,Bakery,Modern,1.1,2.99
+P13,Salted Butter,Grocery,Dairy,Amul,1.8,4.49
+P14,Free-range Eggs 12pk,Grocery,Dairy,Eggoz,1.9,3.99
+P15,Cheddar Cheese Block,Grocery,Dairy,Britannia,3.0,6.49
+P16,Hydrating Shampoo,Personal Care,Haircare,Loreal,2.5,8.99
+P17,Nourishing Conditioner,Personal Care,Haircare,Loreal,2.2,7.99
+P18,Antibacterial Soap,Personal Care,Skincare,Dettol,0.5,2.49
+P19,Cotton T-Shirt,Apparel,Menswear,Zara,6.0,19.99
+P20,Denim Jeans,Apparel,Menswear,Levi's,18.0,49.99
+P21,Athletic Socks 3pk,Apparel,Accessories,Nike,1.8,8.99
+P22,Running Sneakers,Apparel,Footwear,Nike,28.0,69.99

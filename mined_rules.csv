@@ -1,0 +1,34 @@
+antecedent,consequent,support,confidence,lift,conviction,affinity_score,affinity_class
+Cotton T-Shirt,Denim Jeans,0.1625,0.6588,2.961,2.28,53,Moderate
+Denim Jeans,Cotton T-Shirt,0.1625,0.7303,2.961,2.79,56,Moderate
+Smartphone,Bluetooth Earphones,0.1925,0.7219,2.84,2.68,55,Moderate
+Bluetooth Earphones,Smartphone,0.1925,0.7574,2.84,3.02,56,Moderate
+Salted Butter,Whole Wheat Bread,0.2358,0.8086,2.741,3.68,58,Moderate
+Whole Wheat Bread,Salted Butter,0.2358,0.7994,2.741,3.53,58,Moderate
+Organic Coffee Beans,Chocolate Cookies,0.2242,0.8006,2.737,3.55,58,Moderate
+Chocolate Cookies,Organic Coffee Beans,0.2242,0.7664,2.737,3.08,57,Moderate
+Running Sneakers,Athletic Socks 3pk,0.2367,0.8068,2.682,3.62,58,Moderate
+Athletic Socks 3pk,Running Sneakers,0.2367,0.7867,2.682,3.31,57,Moderate
+Nourishing Conditioner,Hydrating Shampoo,0.2675,0.821,2.397,3.67,57,Moderate
+Hydrating Shampoo,Nourishing Conditioner,0.2675,0.781,2.397,3.08,55,Moderate
+USB-C Charger,Laptop,0.2425,0.8267,1.879,3.23,52,Moderate
+Laptop,USB-C Charger,0.2425,0.5511,1.879,1.57,41,Weak
+Wireless Mouse,Laptop,0.2292,0.8017,1.822,2.82,51,Moderate
+Laptop,Wireless Mouse,0.2292,0.5208,1.822,1.49,39,Weak
+Fresh Milk 1L,Hydrating Shampoo,0.0408,0.4261,1.244,1.15,27,Weak
+Cheddar Cheese Block,Laptop,0.0425,0.5152,1.171,1.15,30,Weak
+Whole Wheat Bread,Laptop,0.1433,0.4859,1.104,1.09,31,Weak
+Bluetooth Earphones,Laptop,0.1233,0.4852,1.103,1.09,30,Weak
+Denim Jeans,Laptop,0.1075,0.4831,1.098,1.08,30,Weak
+Nourishing Conditioner,Laptop,0.1542,0.4731,1.075,1.06,30,Weak
+Running Sneakers,Laptop,0.1342,0.4574,1.04,1.03,29,Weak
+Athletic Socks 3pk,Laptop,0.1367,0.4543,1.032,1.03,29,Weak
+Smartphone,Laptop,0.1208,0.4531,1.03,1.02,28,Weak
+Hydrating Shampoo,Laptop,0.1542,0.4501,1.023,1.02,29,Weak
+HD Monitor,Laptop,0.0458,0.4472,1.016,1.01,26,Weak
+Salted Butter,Laptop,0.13,0.4457,1.013,1.01,28,Weak
+Cotton T-Shirt,Laptop,0.1092,0.4426,1.006,1.0,27,Weak
+Antibacterial Soap,Laptop,0.045,0.4355,0.99,0.99,26,Weak
+Organic Coffee Beans,Laptop,0.12,0.4286,0.974,0.98,27,Weak
+Chocolate Cookies,Laptop,0.1217,0.416,0.945,0.96,26,Weak
+Smartwatch,Laptop,0.0392,0.4052,0.921,0.94,24,Weak

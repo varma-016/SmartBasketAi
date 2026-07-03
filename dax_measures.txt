@@ -1,0 +1,91 @@
+=========================================================================
+SmartBasket AI - Power BI DAX Measures & Analytics Expressions
+=========================================================================
+
+1. Total Revenue Measure
+-------------------------------------------------------------------------
+Total Revenue = SUM(Transactions[Revenue])
+
+
+2. Total Profit Measure
+-------------------------------------------------------------------------
+Total Profit = SUM(Transactions[Profit])
+
+
+3. Average Basket Value (AOV) Measure
+-------------------------------------------------------------------------
+Average Basket Value = DIVIDE([Total Revenue], DISTINCTCOUNT(Transactions[Transaction_ID]), 0)
+
+
+4. Average Basket Size Measure
+-------------------------------------------------------------------------
+Average Basket Size = DIVIDE(SUM(Transactions[Quantity]), DISTINCTCOUNT(Transactions[Transaction_ID]), 0)
+
+
+5. Customer Retention Rate
+-------------------------------------------------------------------------
+Customer Retention Rate = 
+VAR TotalCustomers = DISTINCTCOUNT(Customers[Customer_ID])
+VAR RetainedCustomers = 
+    COUNTROWS(
+        FILTER(
+            SUMMARIZE(Transactions, Transactions[Customer_ID], "Visits", DISTINCTCOUNT(Transactions[Transaction_ID])),
+            [Visits] >= 2
+        )
+    )
+RETURN
+    DIVIDE(RetainedCustomers, TotalCustomers, 0)
+
+
+6. Market Basket Analysis - Support Measure
+-------------------------------------------------------------------------
+-- Calculates the support of product A and B being purchased together
+Basket Support = 
+VAR CoPurchaseCount = COUNT(Transactions[Transaction_ID])
+VAR TotalTransactionsCount = CALCULATE(DISTINCTCOUNT(Transactions[Transaction_ID]), ALL(Transactions))
+RETURN 
+    DIVIDE(CoPurchaseCount, TotalTransactionsCount, 0)
+
+
+7. Market Basket Analysis - Confidence Measure
+-------------------------------------------------------------------------
+-- Confidence (A -> B) = Support(A & B) / Support(A)
+Basket Confidence = 
+VAR SelectedProductSupport = CALCULATE(DISTINCTCOUNT(Transactions[Transaction_ID]), ALL(Transactions[Product_Name]))
+VAR CoPurchaseCount = COUNT(Transactions[Transaction_ID])
+RETURN 
+    DIVIDE(CoPurchaseCount, SelectedProductSupport, 0)
+
+
+8. Market Basket Analysis - Lift Measure
+-------------------------------------------------------------------------
+-- Lift (A -> B) = Confidence(A -> B) / Support(B)
+Basket Lift = 
+VAR SupportB = DIVIDE(CALCULATE(DISTINCTCOUNT(Transactions[Transaction_ID]), ALL(Transactions[Product_Name])), CALCULATE(DISTINCTCOUNT(Transactions[Transaction_ID]), ALL(Transactions)), 0)
+VAR ConfidenceAB = [Basket Confidence]
+RETURN 
+    DIVIDE(ConfidenceAB, SupportB, 0)
+
+
+9. Customer Churn Risk Classification (Calculated Column)
+-------------------------------------------------------------------------
+-- Days since last transaction relative to today
+Days Since Last Purchase = 
+VAR LastDate = CALCULATE(MAX(Transactions[Transaction_Date]), ALLEXCEPT(Customers, Customers[Customer_ID]))
+RETURN 
+    DATEDIFF(LastDate, TODAY(), DAY)
+
+Churn Risk Class = 
+IF(
+    ISBLANK(Customers[Days Since Last Purchase]),
+    "High Risk",
+    IF(
+        Customers[Days Since Last Purchase] > 90,
+        "High Risk",
+        IF(
+            Customers[Days Since Last Purchase] >= 60,
+            "Medium Risk",
+            "Low Risk"
+        )
+    )
+)

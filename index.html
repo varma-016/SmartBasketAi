@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBasket AI - Market Basket Analysis & Customer Intelligence</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Cytoscape.js CDN for Network Graph -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+  
+  <!-- Firebase App & Firestore SDKs (Compat versions to support local file:// loading) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-basket-shopping brand-icon"></i>
+        <span class="brand-logo">SmartBasket AI</span>
+      </div>
+      
+      <ul class="nav-links">
+        <li class="nav-section-title">CORE DASHBOARD</li>
+        <li>
+          <a class="nav-link active" onclick="navigateTab('executive-summary')">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Executive Summary</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('transaction-analytics')">
+            <i class="fa-solid fa-cash-register"></i>
+            <span>Transaction Analytics</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('association-rules')">
+            <i class="fa-solid fa-circle-nodes"></i>
+            <span>Market Basket Analysis</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('customer-insights')">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>Customer Intelligence</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('recommendation-engine')">
+            <i class="fa-solid fa-thumbs-up"></i>
+            <span>Recommendation Engine</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('forecasting')">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+            <span>Demand Forecasting</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('ai-insights')">
+            <i class="fa-solid fa-brain"></i>
+            <span>AI Insights & Sim</span>
+          </a>
+        </li>
+        
+        <li class="nav-section-title" style="margin-top: 15px;">ADDITIONAL VIEWS</li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('pitch-deck')">
+            <i class="fa-solid fa-person-chalkboard"></i>
+            <span>Presentation Deck</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('business-report')">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>Executive Report</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-link" onclick="navigateTab('developer-hub')">
+            <i class="fa-solid fa-code"></i>
+            <span>Analyst & Dev Hub</span>
+          </a>
+        </li>
+      </ul>
+      
+      <div class="sidebar-footer">
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span>Database:</span>
+          <span id="db-status-badge" class="badge" style="background:rgba(239, 68, 68, 0.15); color:var(--neon-red); cursor:pointer;" onclick="openFirebaseModal()"><i class="fa-solid fa-cloud-slash"></i> Offline</span>
+        </div>
+        <div>Market Basket System v1.0</div>
+        <div>Senior Retail Analytics Project</div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Body -->
+    <main class="main-content">
+      
+      <!-- ================= SECTION 1: EXECUTIVE SUMMARY ================= -->
+      <section id="executive-summary" class="dashboard-section active">
+        <div class="section-header">
+          <h2 class="section-title">Executive <span>Summary</span></h2>
+          <div class="date-badge"><i class="fa-regular fa-calendar"></i> June 2026 (Live Simulation Data)</div>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div class="kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px;">
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>TOTAL REVENUE</span>
+              <div class="kpi-icon icon-green"><i class="fa-solid fa-dollar-sign"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="display:flex; align-items:baseline; justify-content:space-between; margin:10px 0;">
+              <span id="kpi-revenue" class="kpi-value" style="font-size:28px;">$0</span>
+              <span id="kpi-revenue-trend" class="badge" style="background:rgba(16, 185, 129, 0.15); color:var(--neon-green); font-size:11px;"><i class="fa-solid fa-arrow-up"></i> 🟢 8.4%</span>
+            </div>
+            <div class="kpi-desc">Simulated gross sales volume</div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>TOTAL PROFIT</span>
+              <div class="kpi-icon icon-green"><i class="fa-solid fa-piggy-bank"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="display:flex; align-items:baseline; justify-content:space-between; margin:10px 0;">
+              <span id="kpi-profit" class="kpi-value" style="font-size:28px;">$0</span>
+              <span id="kpi-profit-trend" class="badge" style="background:rgba(16, 185, 129, 0.15); color:var(--neon-green); font-size:11px;"><i class="fa-solid fa-arrow-up"></i> 🟢 12.1%</span>
+            </div>
+            <div class="kpi-desc">Net profit from margin calculation</div>
+          </div>
+          
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>TOTAL TRANSACTIONS</span>
+              <div class="kpi-icon icon-cyan"><i class="fa-solid fa-cash-register"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="display:flex; align-items:baseline; justify-content:space-between; margin:10px 0;">
+              <span id="kpi-transactions" class="kpi-value" style="font-size:28px;">0</span>
+              <span id="kpi-trans-trend" class="badge" style="background:rgba(16, 185, 129, 0.15); color:var(--neon-green); font-size:11px;"><i class="fa-solid fa-arrow-up"></i> 🟢 4.5%</span>
+            </div>
+            <div class="kpi-desc">Distinct baskets evaluated</div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>TOTAL CUSTOMERS</span>
+              <div class="kpi-icon icon-purple"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="margin:10px 0;">
+              <span id="kpi-customers" class="kpi-value" style="font-size:28px;">0</span>
+            </div>
+            <div class="kpi-desc">Monitored shopper profiles</div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>AVG BASKET VALUE</span>
+              <div class="kpi-icon icon-orange"><i class="fa-solid fa-cart-shopping"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="margin:10px 0;">
+              <span id="kpi-basket-value" class="kpi-value" style="font-size:28px;">$0.00</span>
+            </div>
+            <div class="kpi-desc">Mean spending per visit</div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>AVG BASKET SIZE</span>
+              <div class="kpi-icon icon-cyan"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="margin:10px 0;">
+              <span id="kpi-basket-size" class="kpi-value" style="font-size:28px;">0.0</span>
+            </div>
+            <div class="kpi-desc">Average items per check-out</div>
+          </div>
+
+          <div class="glass-card kpi-card">
+            <div class="kpi-header">
+              <span>RETENTION RATE</span>
+              <div class="kpi-icon icon-purple"><i class="fa-solid fa-arrow-rotate-left"></i></div>
+            </div>
+            <div class="kpi-value-wrapper" style="display:flex; align-items:baseline; justify-content:space-between; margin:10px 0;">
+              <span id="kpi-retention" class="kpi-value" style="font-size:28px;">0.0%</span>
+              <span class="badge" style="background:rgba(16, 185, 129, 0.15); color:var(--neon-green); font-size:11px;">🟢 Stable</span>
+            </div>
+            <div class="kpi-desc">Shoppers visiting 2+ times</div>
+          </div>
+        </div>
+
+        <div class="layout-main-side">
+          <div class="glass-card" style="grid-column: span 2;">
+            <h3 class="card-title"><i class="fa-solid fa-circle-info"></i> Platform Overview & Business Operations</h3>
+            <p style="font-size:14px; line-height:1.6; color:var(--text-muted); margin-bottom:15px;">
+              Welcome to the **SmartBasket AI Purchase Intelligence Platform**. This executive dashboard provides real-time transaction mining, product affinity scores, custom customer segmentation, next-best-product suggestions, and demand forecasting based on the SQLite `retail.db` backend.
+            </p>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top:20px;">
+              <div style="background:rgba(30,41,59,0.4); padding:15px; border-radius:6px; border:1px solid var(--border-color);">
+                <div style="font-weight:bold; color:var(--neon-cyan); font-size:13px; margin-bottom:5px;"><i class="fa-solid fa-bolt"></i> ML Affinity Engine</div>
+                <div style="font-size:12px; color:var(--text-muted);">Apriori & FP-Growth engines running live on the Flask backend or client-side fallback.</div>
+              </div>
+              <div style="background:rgba(30,41,59,0.4); padding:15px; border-radius:6px; border:1px solid var(--border-color);">
+                <div style="font-weight:bold; color:var(--neon-green); font-size:13px; margin-bottom:5px;"><i class="fa-solid fa-users-gear"></i> Customer Clustering</div>
+                <div style="font-size:12px; color:var(--text-muted);">Segmentation of 150 customer profiles into Premium, Loyal, Regular, Occasional, and At-Risk groups.</div>
+              </div>
+              <div style="background:rgba(30,41,59,0.4); padding:15px; border-radius:6px; border:1px solid var(--border-color);">
+                <div style="font-weight:bold; color:var(--neon-orange); font-size:13px; margin-bottom:5px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Simulators & Optimizer</div>
+                <div style="font-size:12px; color:var(--text-muted);">Interactive pricing margins, shelf placement aisles, and revenue impact simulators.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 2: TRANSACTION ANALYTICS ================= -->
+      <section id="transaction-analytics" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Transaction <span>Analytics</span></h2>
+          <div class="date-badge"><i class="fa-solid fa-chart-pie"></i> Category & Sales Breakdown</div>
+        </div>
+
+        <div class="layout-main-side">
+          <!-- Main Chart -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-chart-pie"></i> Revenue Share by Product Category</h3>
+            <div class="chart-container">
+              <canvas id="categoryShareChart"></canvas>
+            </div>
+          </div>
+          
+          <!-- Product Rankings side card -->
+          <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 class="card-title" style="margin-bottom:12px;"><i class="fa-solid fa-ranking-star"></i> Top 5 Products (Volume)</h3>
+              <div id="kpi-top-products">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+            <div style="margin-top:20px;">
+              <h3 class="card-title" style="margin-bottom:12px; color:var(--text-muted);"><i class="fa-solid fa-circle-minus"></i> Bottom 5 Products (Volume)</h3>
+              <div id="kpi-bottom-products">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout-main-side" style="margin-top:25px;">
+          <!-- Sales Trend Chart -->
+          <div class="glass-card" style="grid-column: span 2;">
+            <h3 class="card-title"><i class="fa-solid fa-chart-line"></i> Historical Monthly Revenue & Profit Trend</h3>
+            <div class="chart-container-large" style="height:320px;">
+              <canvas id="salesTrendChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout-2col" style="margin-top:25px;">
+          <!-- Highest Revenue items -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-money-bill-wave"></i> Top 5 Highest Revenue Products</h3>
+            <div id="kpi-highest-revenue-list" class="rankings-list" style="display:flex; flex-direction:column; gap:10px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Highest Profit items -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-chart-line-up"></i> Top 5 Highest Profit Products</h3>
+            <div id="kpi-highest-profit-list" class="rankings-list" style="display:flex; flex-direction:column; gap:10px;">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <div class="layout-2col" style="margin-top:25px;">
+          <!-- Sales Channel distribution -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-store"></i> Sales Channel Distribution</h3>
+            <div id="sales-channel-container" style="display:flex; justify-content:space-around; align-items:center; height:200px;">
+              <div style="text-align:center;">
+                <div style="font-size:36px; font-weight:800; color:var(--neon-cyan);" id="sales-chan-online-pct">50%</div>
+                <div style="color:var(--text-muted); font-size:12px; margin-top:5px;">Online Orders</div>
+                <div style="color:#cbd5e1; font-size:13px; font-weight:bold; margin-top:2px;" id="sales-chan-online-rev">$0</div>
+              </div>
+              <div style="border-left:1px solid var(--border-color); height:100px;"></div>
+              <div style="text-align:center;">
+                <div style="font-size:36px; font-weight:800; color:var(--neon-green);" id="sales-chan-instore-pct">50%</div>
+                <div style="color:var(--text-muted); font-size:12px; margin-top:5px;">In-Store Orders</div>
+                <div style="color:#cbd5e1; font-size:13px; font-weight:bold; margin-top:2px;" id="sales-chan-instore-rev">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions/Filters info -->
+          <div class="glass-card" style="display:flex; flex-direction:column; justify-content:center;">
+            <h3 class="card-title"><i class="fa-solid fa-gears"></i> Analytics Info</h3>
+            <p style="font-size:13px; line-height:1.5; color:var(--text-muted);">
+              Data is loaded from the SQLite SQLite database file (`retail.db`) which maps 1,200 transaction items and 150 customer profiles. 
+            </p>
+            <div style="margin-top:15px; font-size:12px; background:rgba(30,41,59,0.3); padding:10px; border-radius:6px; border:1px solid var(--border-color);">
+              💡 <strong>Pro Tip:</strong> Launch the Python streamlit app (`app_streamlit.py`) by running `streamlit run app_streamlit.py` to view interactive Plotly and NetworkX visualizations.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 2: PRODUCT ASSOCIATIONS ================= -->
+      <section id="association-rules" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Product <span>Association Mining</span></h2>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-secondary" onclick="drawProductNetwork()"><i class="fa-solid fa-arrows-spin"></i> Reset Graph Layout</button>
+          </div>
+        </div>
+
+        <!-- Parameters Selector Card -->
+        <div class="glass-card" style="margin-bottom:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-sliders"></i> Algorithm Hyperparameters & Mining</h3>
+          <div style="display: grid; grid-template-columns: 1.2fr 2fr 2fr 1fr; gap:25px; align-items: center;">
+            <div style="display: flex; flex-direction: column; gap:6px; margin: 0;">
+              <label>Mining Algorithm</label>
+              <div class="algorithm-toggle-container">
+                <button class="algorithm-toggle-btn active" id="toggle-alg-apriori" onclick="setMiningAlgorithm('apriori')">Apriori</button>
+                <button class="algorithm-toggle-btn" id="toggle-alg-fpgrowth" onclick="setMiningAlgorithm('fpgrowth')">FP-Growth</button>
+              </div>
+            </div>
+            
+            <div class="form-group" style="margin: 0;">
+              <label>Minimum Support Threshold: <span id="val-support" class="text-neon-cyan" style="font-weight:bold;">2%</span></label>
+              <div class="range-slider">
+                <input type="range" id="slider-support" min="0.01" max="0.10" step="0.01" value="0.02">
+              </div>
+            </div>
+            
+            <div class="form-group" style="margin: 0;">
+              <label>Minimum Confidence Threshold: <span id="val-confidence" class="text-neon-purple" style="font-weight:bold;">40%</span></label>
+              <div class="range-slider">
+                <input type="range" id="slider-confidence" min="0.10" max="0.90" step="0.05" value="0.40">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" id="btn-run-miner" style="height:42px;"><i class="fa-solid fa-gears"></i> Mine Rules</button>
+          </div>
+        </div>
+
+        <div class="layout-main-side">
+          <!-- Interactive Network Graph -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-circle-nodes"></i> Product Relationship Network (Interactive)</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Drag nodes to explore associations. Click individual product nodes to drill down into associated basket rules.</p>
+            <div id="cy-network"></div>
+            
+            <div class="network-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:#06b6d4;"></span> Electronics</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Grocery</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#a855f7;"></span> Personal Care</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span> Apparel</div>
+            </div>
+          </div>
+
+          <!-- Network Detail Panel -->
+          <div class="glass-card" style="display:flex; flex-direction:column;">
+            <h3 class="card-title"><i class="fa-solid fa-magnifying-glass-chart"></i> Node Inspector</h3>
+            <div id="cy-details">
+              <p class="text-gray-400" style="font-size:13px; text-align:center; padding: 30px 0;">
+                Click any product node on the relationship network graph to view its localized transaction rules.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout-2col">
+          <!-- Heatmap Container -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-border-all"></i> Co-Purchase Heatmap Grid</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">Cell value represents the <strong>Confidence (%)</strong> that row product A leads to column product B.</p>
+            <div id="heatmap-container">
+              <!-- Dynamically populated grid -->
+            </div>
+          </div>
+
+          <!-- Rules Table -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-table"></i> Association Rules Table</h3>
+            <div class="table-wrapper">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Product A (Antecedent)</th>
+                    <th>Product B (Consequent)</th>
+                    <th>Support</th>
+                    <th>Confidence</th>
+                    <th>Lift</th>
+                    <th>Conviction</th>
+                  </tr>
+                </thead>
+                <tbody id="rules-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 4: CUSTOMER INTELLIGENCE ================= -->
+      <section id="customer-insights" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Customer <span>Intelligence & Segments</span></h2>
+          <div class="date-badge"><i class="fa-solid fa-users-gear"></i> Churn Risk & CLV Analysis</div>
+        </div>
+
+        <div class="layout-main-side">
+          <!-- Customer segmentation profile -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-users-viewfinder"></i> Customer Behavioral Segmentation</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Shopper profiles clustered by visit frequency, total spending volume, and basket size metrics.</p>
+            
+            <div class="chart-container">
+              <canvas id="customerSegmentationChart"></canvas>
+            </div>
+
+            <h4 style="margin:20px 0 10px 0; font-size:14px; font-family:var(--font-heading);">Segment Descriptions & Actions:</h4>
+            <div id="segment-strategy-cards" style="display:flex; flex-direction:column; gap:12px;">
+              <!-- Dynamic segment cards -->
+            </div>
+          </div>
+
+          <!-- Churn Risk & High Risk profiles list -->
+          <div class="glass-card" style="display:flex; flex-direction:column;">
+            <h3 class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Churn Risk Classification</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Classification of shoppers based on transaction recency. High risk means zero transactions in 90+ days.</p>
+            
+            <div class="churn-risk-cards-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;">
+              <div style="background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.3); padding:10px; border-radius:6px; text-align:center;">
+                <div style="font-size:24px; font-weight:800; color:var(--neon-red);" id="kpi-churn-high">0</div>
+                <div style="font-size:10px; color:#cbd5e1; margin-top:4px;">🔴 High Risk (>90d)</div>
+              </div>
+              <div style="background:rgba(245, 158, 11, 0.15); border:1px solid rgba(245, 158, 11, 0.3); padding:10px; border-radius:6px; text-align:center;">
+                <div style="font-size:24px; font-weight:800; color:var(--neon-orange);" id="kpi-churn-med">0</div>
+                <div style="font-size:10px; color:#cbd5e1; margin-top:4px;">🟡 Med Risk (60-90d)</div>
+              </div>
+              <div style="background:rgba(16, 185, 129, 0.15); border:1px solid rgba(16, 185, 129, 0.3); padding:10px; border-radius:6px; text-align:center;">
+                <div style="font-size:24px; font-weight:800; color:var(--neon-green);" id="kpi-churn-low">0</div>
+                <div style="font-size:10px; color:#cbd5e1; margin-top:4px;">🟢 Low Risk (<60d)</div>
+              </div>
+            </div>
+
+            <h4 style="margin:10px 0 10px 0; font-size:14px; font-family:var(--font-heading);"><i class="fa-solid fa-bell"></i> Top At-Risk Customers (Inactive > 90 Days)</h4>
+            <div class="table-wrapper" style="flex-grow:1;">
+              <table class="custom-table" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Segment</th>
+                    <th>Last Date</th>
+                    <th>Days Inactive</th>
+                  </tr>
+                </thead>
+                <tbody id="at-risk-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Lifetime Value (CLV) lists -->
+        <div class="glass-card" style="margin-top:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-award"></i> Customer Lifetime Value (CLV) Leaderboard</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Highest value customers calculated using average basket revenue, purchase frequency, and projected retention lifespan.</p>
+          
+          <div class="layout-2col" style="gap:20px;">
+            <div>
+              <h4 style="font-size:13px; color:var(--neon-cyan); margin-bottom:10px;"><i class="fa-solid fa-crown"></i> Top 5 Revenue Contributor Customers</h4>
+              <div class="table-wrapper">
+                <table class="custom-table" style="font-size:12px;">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Segment</th>
+                      <th>Visits</th>
+                      <th>Total Spend</th>
+                      <th>Projected CLV</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clv-revenue-table-body">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h4 style="font-size:13px; color:var(--neon-green); margin-bottom:10px;"><i class="fa-solid fa-heart-circle-check"></i> Top 5 High-Potential Regular Customers</h4>
+              <div class="table-wrapper">
+                <table class="custom-table" style="font-size:12px;">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Segment</th>
+                      <th>Visits</th>
+                      <th>Total Spend</th>
+                      <th>Projected CLV</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clv-potential-table-body">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 5: RECOMMENDATION ENGINE ================= -->
+      <section id="recommendation-engine" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Recommendation <span>Engine</span></h2>
+          <div class="date-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> Cross-sell & Next-Best-Product</div>
+        </div>
+
+        <div class="layout-main-side">
+          <!-- Basket Health Calculator -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-heart-pulse"></i> Basket Health Calculator</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Build a customer basket to calculate diversity, profit margins, and cross-sell health scores (0-100).</p>
+            
+            <div class="form-group">
+              <label for="basket-product-select">Select Product to Add:</label>
+              <select id="basket-product-select" onchange="addProductToBasket()">
+                <!-- Dynamic selections -->
+              </select>
+            </div>
+
+            <div id="basket-items-list" style="margin: 15px 0; max-height: 180px; overflow-y: auto;">
+              <!-- Dynamic items -->
+            </div>
+
+            <div style="display:flex; justify-content:space-between; margin-top:20px; border-top:1px solid rgba(255, 255, 255, 0.05); padding-top:12px; font-size:13px;">
+              <span>Basket Total: <strong id="basket-total-val" class="text-neon-cyan">$0.00</strong></span>
+              <span>Avg Margin: <strong id="basket-margin-val" class="text-neon-green">0%</strong></span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:15px; padding:12px; background:rgba(15, 23, 42, 0.6); border-radius:8px; border:1px solid var(--border-color);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:bold; font-size:11px; letter-spacing:0.5px; color:var(--text-muted);">BASKET HEALTH SCORE</span>
+                <span id="basket-health-gauge" style="font-size:26px; font-weight:800; font-family:var(--font-heading); color:var(--text-main);">0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.03); padding-top:8px;">
+                <span style="font-size:11px; color:var(--text-muted);">HEALTH STATUS</span>
+                <span id="basket-health-status" class="badge" style="background:rgba(255, 255, 255, 0.05); color:var(--text-muted); font-size:10px;">Needs Items</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button class="btn btn-success btn-sm" onclick="checkoutBasket()" style="flex-grow:1;"><i class="fa-solid fa-cart-arrow-down"></i> Checkout & Save</button>
+              <button class="btn btn-secondary btn-sm" onclick="clearBasket()"><i class="fa-solid fa-trash-can"></i> Clear</button>
+            </div>
+          </div>
+
+          <!-- Recommendations Side-card -->
+          <div class="glass-card" style="display:flex; flex-direction:column;">
+            <h3 class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Smart Bundler Recs</h3>
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:15px;">Recommended items to cross-sell based on the items in the calculator basket above.</p>
+            
+            <div id="basket-ai-recs" style="flex-grow:1;">
+              <!-- Populated dynamic cross sells -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Best Product Recommender -->
+        <div class="glass-card" style="margin-top:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-user-check"></i> Personalized "Next Best Product" recommendations</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Select a customer profile to evaluate their purchasing history and auto-generate their next recommended product.</p>
+          
+          <div style="display:grid; grid-template-columns: 250px 1fr; gap:25px; align-items:start;">
+            <div class="form-group">
+              <label for="personal-customer-select">Select Target Customer:</label>
+              <select id="personal-customer-select" class="form-control" onchange="generateNextBestProduct()" style="background:#0f172a; color:#f8fafc; border:1px solid var(--border-color); padding:10px; border-radius:6px; width:100%;">
+                <!-- Dynamic customers list -->
+              </select>
+            </div>
+
+            <div style="background:rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); padding:20px; border-radius:8px;" id="next-product-recommendation-output">
+              <p class="text-gray-400" style="text-align:center; padding:10px 0;">Select a customer profile from the dropdown list to run the ML recommendation rules.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 6: DEMAND FORECASTING ================= -->
+      <section id="forecasting" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Demand <span>Forecasting</span></h2>
+          <div class="date-badge"><i class="fa-solid fa-chart-line"></i> 6-Month Time-Series Forecast</div>
+        </div>
+
+        <div class="layout-main-side">
+          <!-- Customer Journeys / Demand forecasting -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-chart-line"></i> Demand Forecasting (6-Month Forecast)</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Simulated future monthly demand forecasting for top product bundles based on time-series moving averages.</p>
+            
+            <div class="chart-container-large" style="height:350px;">
+              <canvas id="demandForecastChart"></canvas>
+            </div>
+            
+            <div style="background:rgba(30, 41, 59, 0.4); padding:12px; border-radius:6px; font-size:11px; margin-top:15px; color:#cbd5e1; border: 1px solid rgba(255,255,255,0.03);">
+              <strong>Forecasting Note:</strong> High season begins around November and peaks in December due to holiday shopping. Prepare extra inventory buffer of 20-30% for Bread+Butter and Coffee+Cookies during Q4.
+            </div>
+          </div>
+
+          <!-- Customer journey paths flow card -->
+          <div class="glass-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3 class="card-title"><i class="fa-solid fa-route"></i> High-Probability Customer Journeys</h3>
+              <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">High frequency purchase sequences and customer conversion rate metrics.</p>
+              
+              <div id="customer-journeys-list" style="display:flex; flex-direction:column; gap:10px;">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+            
+            <div style="background:rgba(15,23,42,0.8); border:1px solid var(--border-color); padding:15px; border-radius:6px; margin-top:20px; font-size:11px; line-height:1.4;">
+              💡 <strong>Business Insight:</strong> 85% of shoppers purchasing a **Laptop** go on to purchase a **USB-C Charger** within the same checkout basket. Auto-co-locate them to drive average order size.
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer journey steps visual card -->
+        <div class="glass-card" style="margin-top:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-route"></i> Customer Journey & Purchasing Paths</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:15px;">Chronological customer purchasing path flows showing primary touchpoints leading to purchase checkout.</p>
+          
+          <div class="journey-step-container">
+            <div class="journey-step-connector">
+              <div class="journey-step-connector-fill" id="journey-connector-fill" style="width: 66%;"></div>
+            </div>
+            <div class="journey-step-node active" id="journey-step-1" onclick="focusJourneyStep(1)">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <div class="journey-step-node-title">1. Aisle Entry</div>
+              <div class="journey-step-node-desc">Shopper enters Grocery/Electronics aisle</div>
+            </div>
+            <div class="journey-step-node active" id="journey-step-2" onclick="focusJourneyStep(2)">
+              <i class="fa-solid fa-cart-shopping"></i>
+              <div class="journey-step-node-title">2. Base Select</div>
+              <div class="journey-step-node-desc">Picks primary item (e.g. Laptop, Bread)</div>
+            </div>
+            <div class="journey-step-node active" id="journey-step-3" onclick="focusJourneyStep(3)">
+              <i class="fa-solid fa-gift"></i>
+              <div class="journey-step-node-title">3. Bundle Suggestion</div>
+              <div class="journey-step-node-desc">Triggers cross-sell recommendations</div>
+            </div>
+            <div class="journey-step-node" id="journey-step-4" onclick="focusJourneyStep(4)">
+              <i class="fa-solid fa-receipt"></i>
+              <div class="journey-step-node-title">4. Health Checkout</div>
+              <div class="journey-step-node-desc">Evaluates Basket Health & checkouts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ML Predictive Analytics Simulator -->
+        <div class="glass-card" style="margin-top:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-brain"></i> ML Predictive Analytics Simulator</h3>
+          <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:20px;">
+            Evaluate predictive machine learning models to forecast customer demand, repeat checkout probabilities, and shopping spends.
+          </p>
+          <div style="display:grid; grid-template-columns: 280px 1fr; gap:25px; align-items:start;">
+            <div style="background:rgba(15, 23, 42, 0.4); padding:20px; border-radius:10px; border:1px solid var(--border-color);">
+              <div class="form-group">
+                <label>Select Predictive Model:</label>
+                <select id="ml-model-select" onchange="runMlPrediction()">
+                  <option value="random_forest">Random Forest Regressor</option>
+                  <option value="xgboost">XGBoost Classifier</option>
+                  <option value="collaborative_filtering">Collaborative Filtering Recommender</option>
+                </select>
+              </div>
+              <div style="margin-top:20px;">
+                <button class="btn btn-primary" style="width:100%;" onclick="runMlPrediction()"><i class="fa-solid fa-play"></i> Train & Predict</button>
+              </div>
+              <div style="margin-top:20px; font-size:11px; color:var(--text-muted); line-height:1.4;">
+                💡 <strong>Model Status:</strong> Simulated live predictions running off seeded SQLite logs using random state seed 42.
+              </div>
+            </div>
+            
+            <div style="background:rgba(15, 23, 42, 0.6); padding:20px; border-radius:10px; border:1px solid var(--border-color);" id="ml-prediction-results-panel">
+              <p style="text-align:center; color:var(--text-muted); padding:30px 0;">Click 'Train & Predict' to execute machine learning simulation.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 7: AI INSIGHTS ================= -->
+      <section id="ai-insights" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">AI Insights & <span>Optimizers</span></h2>
+          <div class="date-badge"><i class="fa-solid fa-brain"></i> Aisle Layout & Revenue Simulator</div>
+        </div>
+
+        <div class="layout-main-side">
+          <!-- Shelf placement visual layout optimizer -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-map"></i> Store Layout Shelf Placement Optimizer</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Smart placements to improve layout revenue based on co-purchase metrics. Shelf grid layout recommendation:</p>
+            
+            <div id="shelf-optimizer-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+              <div class="shelf-bay-compartment" style="border-top: 3px solid #06b6d4;">
+                <div class="shelf-bay-header" style="color:#06b6d4;"><i class="fa-solid fa-plug"></i> Aisle 1: Electronics Bay</div>
+                <div class="shelf-bay-title">Laptop & Charger</div>
+                <div class="shelf-bay-desc">Co-locate at chest level height to trigger impulse high-ticket charger add-ons.</div>
+                <div class="shelf-bay-footer">
+                  <span>Confidence: <strong style="color:var(--neon-cyan);">85%</strong></span>
+                  <span>Uplift: <strong style="color:var(--neon-green);">+24%</strong></span>
+                </div>
+              </div>
+              <div class="shelf-bay-compartment" style="border-top: 3px solid #10b981;">
+                <div class="shelf-bay-header" style="color:#10b981;"><i class="fa-solid fa-bread-slice"></i> Aisle 2: Bakery & Dairy</div>
+                <div class="shelf-bay-title">Bread & Butter</div>
+                <div class="shelf-bay-desc">Position butter directly next to bakery counter corner to encourage standard daily bundle checkouts.</div>
+                <div class="shelf-bay-footer">
+                  <span>Confidence: <strong style="color:var(--neon-green);">75%</strong></span>
+                  <span>Uplift: <strong style="color:var(--neon-green);">+18%</strong></span>
+                </div>
+              </div>
+              <div class="shelf-bay-compartment" style="border-top: 3px solid #a855f7;">
+                <div class="shelf-bay-header" style="color:#a855f7;"><i class="fa-solid fa-pump-soap"></i> Aisle 3: Personal Care</div>
+                <div class="shelf-bay-title">Shampoo & Conditioner</div>
+                <div class="shelf-bay-desc">Place conditioner to the immediate right of primary shampoo shelf at eye level.</div>
+                <div class="shelf-bay-footer">
+                  <span>Confidence: <strong style="color:var(--neon-purple);">80%</strong></span>
+                  <span>Uplift: <strong style="color:var(--neon-green);">+32%</strong></span>
+                </div>
+              </div>
+            </div>
+            
+            <h4 style="margin:20px 0 10px 0; font-size:14px; font-family:var(--font-heading);"><i class="fa-solid fa-rectangle-list"></i> Top Layout Recommendations & Placement Strategies:</h4>
+            <div id="store-layout-recs" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:15px;">
+              <!-- Dynamic Layout recs -->
+            </div>
+          </div>
+
+          <!-- Revenue impact simulator -->
+          <div class="glass-card">
+            <h3 class="card-title"><i class="fa-solid fa-calculator"></i> Revenue Impact Simulator</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Estimate your additional revenue from implementing cross-selling systems in-store.</p>
+            
+            <div class="form-group">
+              <label>Cross-Sell Conversion Rate: <span id="sim-success-rate-val" class="sim-metric-val">5%</span></label>
+              <input type="range" id="sim-success-rate" min="1" max="25" step="1" value="5">
+            </div>
+
+            <div class="form-group">
+              <label>Basket Value Increase per Match: <span id="sim-ticket-uplift-val" class="sim-metric-val">15%</span></label>
+              <input type="range" id="sim-ticket-uplift" min="5" max="50" step="5" value="15">
+            </div>
+
+            <div class="form-group">
+              <label>Repeat Customer Transaction Uplift: <span id="sim-trans-growth-val" class="sim-metric-val">2%</span></label>
+              <input type="range" id="sim-trans-growth" min="0" max="10" step="1" value="2">
+            </div>
+
+            <div style="background:rgba(15, 23, 42, 0.8); padding:15px; border-radius:8px; margin-top:20px; font-size:12px; border:1px solid rgba(255, 255, 255, 0.03);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <span>Base Annual Revenue:</span>
+                <span id="sim-base-rev" style="font-weight:bold;">$0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <span>Projected New Revenue:</span>
+                <span id="sim-proj-rev" style="font-weight:bold; color:var(--neon-cyan);">$0</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top:6px;">
+                <span>Projected Net Gain:</span>
+                <span id="sim-uplift-amt" style="font-weight:bold; color:var(--neon-green); font-size:14px;">+$0</span>
+              </div>
+              <div id="sim-uplift-pct" style="font-size:10px; color:#94a3b8; text-align:right; margin-top:4px;">0% Revenue Increase</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Bundle generator card -->
+        <div class="glass-card" style="margin-top:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-gift"></i> Dynamic Bundle Generator</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Specify your target profit margin and minimum lift to auto-generate promotional product bundles.</p>
+          
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:25px;">
+            <div>
+              <div class="form-group">
+                <label>Target Bundle Profit Margin: <span id="bundle-margin-val" class="text-neon-cyan" style="font-weight:bold;">30%</span></label>
+                <div class="range-slider">
+                  <input type="range" id="bundle-margin" min="20" max="60" step="5" value="30">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Minimum Rules Lift Threshold: <span id="bundle-min-lift-val" class="text-neon-purple" style="font-weight:bold;">2.0x</span></label>
+                <div class="range-slider">
+                  <input type="range" id="bundle-min-lift" min="1.0" max="5.0" step="0.5" value="2.0">
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 style="margin-bottom: 10px; font-size:13px; color:#a855f7;">Auto-Generated Bundles:</h4>
+              <div id="bundles-output-list" class="bundles-grid" style="max-height: 250px; overflow-y: auto; display:flex; flex-direction:column; gap:10px;">
+                <!-- Populated dynamic bundles -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 5: DEVELOPER & ANALYST HUB ================= -->
+      <section id="developer-hub" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Developer & <span>Analyst Repository</span></h2>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:25px;">
+          <h3 class="card-title"><i class="fa-solid fa-database"></i> Database Relational Schema</h3>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Copy this standard SQL Schema structure to build the market basket tables on your PostgreSQL / MySQL database.</p>
+          <div class="code-editor-panel">
+            <button class="btn-copy" onclick="copySnippet('code-schema')"><i class="fa-regular fa-copy"></i> Copy SQL Schema</button>
+            <pre id="code-schema">
+<!-- Rendered dynamically -->
+            </pre>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:10px;">
+            <h3 class="card-title" style="margin:0; border:none; padding:0;"><i class="fa-solid fa-laptop-code"></i> Source Code Snippets</h3>
+            
+            <div class="repo-header-tabs">
+              <div class="repo-tab active" onclick="switchRepoTab('python-apriori', this)">Python (Apriori)</div>
+              <div class="repo-tab" onclick="switchRepoTab('python-fpgrowth', this)">Python (FP-Growth)</div>
+              <div class="repo-tab" onclick="switchRepoTab('sql-queries', this)">SQL Queries</div>
+              <div class="repo-tab" onclick="switchRepoTab('powerbi-dax', this)">Power BI / DAX</div>
+            </div>
+          </div>
+
+          <!-- Code Snippet Display -->
+          <div class="code-editor-panel">
+            <!-- Python Apriori snippet (default) -->
+            <div id="repo-python-apriori" class="repo-code-section" style="display:block;">
+              <button class="btn-copy" onclick="copySnippet('code-python-apriori')"><i class="fa-regular fa-copy"></i> Copy Code</button>
+              <pre id="code-python-apriori"></pre>
+            </div>
+
+            <!-- Python FPGrowth snippet -->
+            <div id="repo-python-fpgrowth" class="repo-code-section" style="display:none;">
+              <button class="btn-copy" onclick="copySnippet('code-python-fpgrowth')"><i class="fa-regular fa-copy"></i> Copy Code</button>
+              <pre id="code-python-fpgrowth"></pre>
+            </div>
+
+            <!-- SQL Queries snippet -->
+            <div id="repo-sql-queries" class="repo-code-section" style="display:none;">
+              <button class="btn-copy" onclick="copySnippet('code-sql-queries')"><i class="fa-regular fa-copy"></i> Copy Code</button>
+              <pre id="code-sql-queries"></pre>
+            </div>
+
+            <!-- Power BI / DAX snippet -->
+            <div id="repo-powerbi-dax" class="repo-code-section" style="display:none;">
+              <button class="btn-copy" onclick="copySnippet('code-powerbi-dax')"><i class="fa-regular fa-copy"></i> Copy Code</button>
+              <pre id="code-powerbi-dax"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 6: PRESENTATION DECK ================= -->
+      <section id="pitch-deck" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Internship <span>Project Pitch Deck</span></h2>
+        </div>
+
+        <!-- Embedded slides deck visualizer -->
+        <div class="slides-viewer">
+          
+          <!-- Slide 1 -->
+          <div class="slide-item active">
+            <div class="slide-indicator">Project Overview</div>
+            <h3 class="slide-title">SmartBasket AI Analytics System</h3>
+            <p class="slide-content">
+              An advanced, database-backed Retail Business Intelligence and Machine Learning platform engineered to extract actionable consumer buying patterns. Discover associations, simulate margins, and unlock untapped store revenue.
+            </p>
+            <ul class="slide-bullet-list">
+              <li><i class="fa-solid fa-circle-check"></i> Built using Python (Apriori/FP-Growth), SQL, and Interactive Javascript Visuals.</li>
+              <li><i class="fa-solid fa-circle-check"></i> Features Cytoscape relationship mapping, custom segment clustering, and a dynamic simulator.</li>
+              <li><i class="fa-solid fa-circle-check"></i> Delivers specific, data-driven actionable strategies for retail store layout and pricing promotions.</li>
+            </ul>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="slide-item">
+            <div class="slide-indicator">Core Challenge</div>
+            <h3 class="slide-title">Solving the Retail Margin Squeeze</h3>
+            <p class="slide-content">
+              Modern retail suffers from rising customer acquisition costs and stagnant basket values. Retailers fail to harness co-purchase patterns, leading to missed cross-selling revenues and inefficient shelf layouts.
+            </p>
+            <ul class="slide-bullet-list">
+              <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Siloed Products:</strong> Complementary items (like chargers and laptops) are stored far apart, discouraging natural purchasing.</li>
+              <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Wasted Floor Space:</strong> Random shelving designs lose up to 14% of impulse sales.</li>
+              <li><i class="fa-solid fa-triangle-exclamation"></i> <strong>Static Bundling:</strong> Fixed discount bundles fail to adapt to live inventory and margins.</li>
+            </ul>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="slide-item">
+            <div class="slide-indicator">Methodology</div>
+            <h3 class="slide-title">Algorithmic Purchase Intelligence</h3>
+            <p class="slide-content">
+              The system processes transactional logs through two distinct machine learning models: **Apriori** and **FP-Growth** algorithms to mine frequent itemsets.
+            </p>
+            <ul class="slide-bullet-list">
+              <li><i class="fa-solid fa-chart-simple"></i> <strong>Support Score:</strong> Proportions of transactions featuring the product pair (Popularity).</li>
+              <li><i class="fa-solid fa-bolt"></i> <strong>Confidence Score:</strong> Likelihood that buying item A triggers buying item B (Reliability).</li>
+              <li><i class="fa-solid fa-circle-nodes"></i> <strong>Lift Metric:</strong> Ratio of co-purchase probability compared to random chance (Strength).</li>
+              <li><i class="fa-solid fa-shield-halved"></i> <strong>Conviction Score:</strong> Degree of dependence between antecedent and consequent.</li>
+            </ul>
+          </div>
+
+          <!-- Slide 4 -->
+          <div class="slide-item">
+            <div class="slide-indicator">Key Insights</div>
+            <h3 class="slide-title">Interactive Relationship Network</h3>
+            <p class="slide-content">
+              Using cytoscape-driven structural network mapping, we organize product groups into dynamic clusters to visually reveal co-purchase patterns.
+            </p>
+            <ul class="slide-bullet-list">
+              <li><i class="fa-solid fa-tags"></i> <strong>Electronics Core:</strong> Laptop, Mouse, and Charger form a dense, high-margin, high-lift ecosystem.</li>
+              <li><i class="fa-solid fa-wheat-awn"></i> <strong>Grocery Essentials:</strong> Whole Wheat Bread & Butter represent everyday volume triggers.</li>
+              <li><i class="fa-solid fa-bullseye"></i> <strong>Personal Care Hub:</strong> Shampoo & Conditioner yield a massive 4.8x Lift strength.</li>
+            </ul>
+          </div>
+
+          <!-- Slide 5 -->
+          <div class="slide-item">
+            <div class="slide-indicator">Advanced Features</div>
+            <h3 class="slide-title">Interactive Simulators</h3>
+            <p class="slide-content">
+              SmartBasket AI contains embedded analytics simulators, allowing store managers to calculate pricing, forecast seasonal changes, and simulate layout impacts.
+            </p>
+            <ul class="slide-bullet-list">
+              <li><i class="fa-solid fa-heart-pulse"></i> <strong>Basket Health Score:</strong> Assesses margins, diversity, and association strength in real-time.</li>
+              <li><i class="fa-solid fa-chart-line"></i> <strong>Revenue Simulator:</strong> Models and projects annual revenue gains up to 10-15% based on cross-sell conversions.</li>
+              <li><i class="fa-solid fa-map"></i> <strong>Layout Optimizer:</strong> Suggests exact shelf relocations to drive cross-aisle shopping traffic.</li>
+            </ul>
+          </div>
+
+          <!-- Slide 6 -->
+          <div class="slide-item">
+            <div class="slide-indicator">Financial Impact</div>
+            <h3 class="slide-title">Business Outcomes & Recommendation Checklist</h3>
+            <p class="slide-content">
+              Implementing SmartBasket AI generates immediate, quantifiable results across store operations:
+            </p>
+            <ul class="slide-bullet-list">
+              <li><i class="fa-solid fa-money-bill-trend-up"></i> <strong>Revenue Uplift:</strong> A 5% cross-sell success rate drives a simulated $60,000+ in annual profit.</li>
+              <li><i class="fa-solid fa-warehouse"></i> <strong>Inventory Optimization:</strong> Minimizes stockout events on high-confidence bundle items.</li>
+              <li><i class="fa-solid fa-store"></i> <strong>Strategic Placement:</strong> Direct adjacent placement rules increase average order sizes by 1.4 items.</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <!-- Slides Control Buttons -->
+        <div class="slides-controls">
+          <button class="btn btn-secondary" onclick="changeSlide(-1)"><i class="fa-solid fa-arrow-left"></i> Previous</button>
+          
+          <div class="slides-dots">
+            <span class="slide-dot active" onclick="goToSlide(0)"></span>
+            <span class="slide-dot" onclick="goToSlide(1)"></span>
+            <span class="slide-dot" onclick="goToSlide(2)"></span>
+            <span class="slide-dot" onclick="goToSlide(3)"></span>
+            <span class="slide-dot" onclick="goToSlide(4)"></span>
+            <span class="slide-dot" onclick="goToSlide(5)"></span>
+          </div>
+          
+          <button class="btn btn-secondary" onclick="changeSlide(1)">Next <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </section>
+
+      <!-- ================= SECTION 7: FORMAL REPORT ================= -->
+      <section id="business-report" class="dashboard-section">
+        <div class="section-header">
+          <h2 class="section-title">Business <span>Recommendations Report</span></h2>
+          <button class="btn btn-secondary btn-print" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Executive Report</button>
+        </div>
+
+        <div class="report-paper">
+          <div class="report-title-block">
+            <h2>SmartBasket AI</h2>
+            <div class="report-subtitle">EXECUTIVE RECOMMENDATIONS REPORT & BUSINESS PLAN</div>
+            <div style="font-size:11px; color:#64748b; margin-top:8px;">PREPARED BY: SENIOR DATA SCIENCE TEAM | JUNE 2026</div>
+          </div>
+
+          <div class="report-section">
+            <h3 class="report-heading">1. Introduction</h3>
+            <p>
+              This report documents the strategic findings of the Market Basket Analysis (MBA) executed across transactional datasets. By applying association rule mining (Apriori and FP-Growth algorithms), we have uncovered significant hidden purchase correlations. This document outlines concrete product bundling, store layout, and promotional pricing strategies aimed at increasing average basket sizes and overall store revenues.
+            </p>
+          </div>
+
+          <div class="report-section">
+            <h3 class="report-heading">2. Key Product Association Findings</h3>
+            <p>
+              Through analytical mining, several high-confidence product relationships have been identified:
+            </p>
+            <ul>
+              <li><strong>Personal Care Cluster (Shampoo & Conditioner):</strong> Boasts a 4.8x Lift score and 80% confidence rating, representing the strongest direct pair correlation in the store.</li>
+              <li><strong>Electronics Bundle (Laptop, Wireless Mouse, Charger):</strong> Represents the highest gross basket value uplift. Laptops trigger charger sales with 85% confidence.</li>
+              <li><strong>Everyday Consumables (Bread & Butter, Coffee & Cookies):</strong> High-frequency purchase staples that act as the primary drivers of store traffic.</li>
+            </ul>
+          </div>
+
+          <div class="report-section">
+            <h3 class="report-heading">3. Strategic Recommendations</h3>
+            
+            <h4 style="margin: 10px 0 5px 0; font-size:14px; font-weight:bold;">A. Store Layout Optimization</h4>
+            <p>
+              Complementary high-affinity items should be strategically co-located to minimize shopping friction. Shampoos and conditioners should sit adjacent. For high-ticket items like laptops, peripheral chargers and mice must be displayed at chest level directly beside primary laptop displays.
+            </p>
+
+            <h4 style="margin: 10px 0 5px 0; font-size:14px; font-weight:bold;">B. Dynamic Bundle Promotions</h4>
+            <p>
+              Rather than discounting individual items, the store should introduce "Bundle & Save" promotional tags. Offer a 10% discount on co-purchased items (e.g., "Buy Coffee, Get Cookies 15% Off"). This structure maintains primary margins while encouraging larger basket volumes.
+            </p>
+
+            <h4 style="margin: 10px 0 5px 0; font-size:14px; font-weight:bold;">C. Segmented Customer Campaigns</h4>
+            <p>
+              Leverage the behavioral profiles:
+            </p>
+            <ul>
+              <li><strong>Premium:</strong> Target with early access to luxury electronics and exclusive whole-bean coffees.</li>
+              <li><strong>Regulars:</strong> Offer weekly repeat-item checklists with localized checkout coupons.</li>
+              <li><strong>Occasional & At-Risk:</strong> Deploy targeted loyalty emails containing substantial weekend bundling incentives (e.g., "$10 off $50 baskets").</li>
+            </ul>
+          </div>
+
+          <div class="report-section">
+            <h3 class="report-heading">4. Expected Revenue Impact</h3>
+            <p>
+              By implementing the proposed cross-selling framework, we project a 5% average conversion on recommended items. Under conservative simulation parameters, this uplift will yield an estimated **8% to 12% increase in average basket value**, representing approximately **$65,000 in additional annual gross revenue** for a single standard location.
+            </p>
+          </div>
+
+          <div style="border-top:1px solid #e2e8f0; padding-top:20px; font-size:12px; color:#64748b; text-align:center; margin-top:40px;">
+            SmartBasket AI Intelligence System • Confidential Report for Retail Operations
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Embed Scripts -->
+  <script src="developer_resources.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Inline Helper scripts to link developer code switcher and slide decks -->
+  <script>
+    // Developer Repository code tabs switcher
+    function switchRepoTab(tabId, el) {
+      // Hide all code sections
+      document.querySelectorAll('.repo-code-section').forEach(sec => {
+        sec.style.display = 'none';
+      });
+      // Deactivate tabs
+      document.querySelectorAll('.repo-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      // Show clicked section & activate tab
+      document.getElementById('repo-' + tabId).style.display = 'block';
+      el.classList.add('active');
+    }
+
+    // Presentation Slide Deck controls
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-item');
+    const dots = document.querySelectorAll('.slide-dot');
+
+    function showSlide(idx) {
+      if (idx < 0) idx = slides.length - 1;
+      if (idx >= slides.length) idx = 0;
+      
+      slides.forEach(s => s.classList.remove('active'));
+      dots.forEach(d => d.classList.remove('active'));
+      
+      slides[idx].classList.add('active');
+      dots[idx].classList.add('active');
+      currentSlide = idx;
+    }
+
+    function changeSlide(direction) {
+      showSlide(currentSlide + direction);
+    }
+
+    function goToSlide(idx) {
+      showSlide(idx);
+    }
+
+    // Populate Analyst Hub code blocks on window load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('code-schema').innerText = window.DeveloperResources.datasetSchema.trim();
+      document.getElementById('code-python-apriori').innerText = window.DeveloperResources.pythonApriori.trim();
+      document.getElementById('code-python-fpgrowth').innerText = window.DeveloperResources.pythonFPGrowth.trim();
+      document.getElementById('code-sql-queries').innerText = window.DeveloperResources.sqlQueries.trim();
+      document.getElementById('code-powerbi-dax').innerText = window.DeveloperResources.daxMeasures.trim();
+    });
+  </script>
+  <!-- Firebase Settings Modal Overlay -->
+  <div id="firebase-modal" class="modal-overlay" style="display:none;">
+    <div class="glass-card modal-content" style="max-width: 500px; width:90%; position:relative; margin:auto; top: 10%;">
+      <button class="modal-close-btn" onclick="closeFirebaseModal()">&times;</button>
+      <h3 class="card-title" style="margin-bottom:15px;"><i class="fa-solid fa-cloud-bolt"></i> Firebase Cloud Configuration</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:20px;">
+        Enter your Google Firebase Web App configurations to sync transaction records, products, and customer profiles with Firestore. If left blank, the app will continue to run in Offline Mock Mode.
+      </p>
+      
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="text" id="fb-api-key" class="form-control" placeholder="AIzaSy...">
+      </div>
+      <div class="form-group">
+        <label>Auth Domain</label>
+        <input type="text" id="fb-auth-domain" class="form-control" placeholder="your-project.firebaseapp.com">
+      </div>
+      <div class="form-group">
+        <label>Project ID</label>
+        <input type="text" id="fb-project-id" class="form-control" placeholder="your-project-id">
+      </div>
+      <div class="form-group">
+        <label>Storage Bucket</label>
+        <input type="text" id="fb-storage-bucket" class="form-control" placeholder="your-project.appspot.com">
+      </div>
+      <div class="form-group">
+        <label>Messaging Sender ID</label>
+        <input type="text" id="fb-messaging-sender-id" class="form-control" placeholder="1234567890">
+      </div>
+      <div class="form-group">
+        <label>App ID</label>
+        <input type="text" id="fb-app-id" class="form-control" placeholder="1:1234:web:abcd...">
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:25px;">
+        <button class="btn btn-primary" onclick="saveFirebaseConfig()" style="flex-grow:1;"><i class="fa-solid fa-floppy-disk"></i> Save & Connect</button>
+        <button class="btn btn-secondary" onclick="clearFirebaseConfig()"><i class="fa-solid fa-trash-can"></i> Clear</button>
+      </div>
+
+      <div id="firebase-seeding-block" style="display:none; margin-top:20px; border-top:1px solid rgba(255,255,255,0.05); padding-top:15px; text-align:center;">
+        <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Connected! If this is a new Firestore project, seed the database with the simulated dataset (150 customers, 22 products, 1200 transactions).</p>
+        <button class="btn btn-success btn-sm" id="btn-seed-db" onclick="seedDatabase()"><i class="fa-solid fa-database"></i> Seed Mock Data to Firestore</button>
+        <div id="seeding-status" style="font-size:11px; margin-top:6px; color:var(--neon-green);"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
